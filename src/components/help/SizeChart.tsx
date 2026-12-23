@@ -1,0 +1,63 @@
+"use client";
+
+import { useState } from "react";
+
+import { PRODUCT_SIZES } from "@/constants/sizes";
+import type { ProductSize } from "@/lib/db/drizzle/schema";
+import { cn } from "@/lib/utils";
+
+const MEASUREMENTS: Record<string, Record<ProductSize, string>> = {
+  Chest: { XS: "86–90", S: "91–96", M: "97–102", L: "103–108", XL: "109–114", XXL: "115–122" },
+  Waist: { XS: "71–75", S: "76–81", M: "82–87", L: "88–93", XL: "94–99", XXL: "100–107" },
+  Length: { XS: "67", S: "69", M: "71", L: "73", XL: "75", XXL: "77" },
+};
+
+export function SizeChart({ rows }: { rows: readonly string[] }) {
+  const [selected, setSelected] = useState<ProductSize>("M");
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-separate border-spacing-x-1 border-spacing-y-0 text-center text-sm tabular-nums">
+        <thead>
+          <tr>
+            <th scope="col" className="pb-2.5 pr-2 text-left text-13 font-medium">
+              Size
+            </th>
+            {PRODUCT_SIZES.map((size) => (
+              <th key={size} scope="col" className="pb-2.5">
+                <button
+                  type="button"
+                  aria-pressed={size === selected}
+                  onClick={() => setSelected(size)}
+                  className="press h-11 w-full min-w-10 rounded-pill border border-line font-semibold transition-[background-color,color,border-color,transform] duration-120 ease-out aria-pressed:border-fg aria-pressed:bg-fg aria-pressed:text-bg"
+                >
+                  {size}
+                </button>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((name) => (
+            <tr key={name}>
+              <th scope="row" className="border-t border-line py-3 pr-2 text-left font-medium">
+                {name}
+              </th>
+              {PRODUCT_SIZES.map((size) => (
+                <td
+                  key={size}
+                  className={cn(
+                    "border-t border-line py-3",
+                    size === selected && "bg-fg/[0.08] font-bold",
+                  )}
+                >
+                  {MEASUREMENTS[name]?.[size] ?? "—"}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
